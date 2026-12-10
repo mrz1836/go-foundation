@@ -196,6 +196,15 @@
 // role default (ALTER ROLE ... SET statement_timeout) or the proxy's
 // initialization query bounds statements and keeps the proxy's multiplexing.
 //
+// # Clock and ids
+//
+// Clock, FixedClock, and SimulatedClock are aliases of the clock package's
+// types, and WithClock, ClockFrom, NewFixedClock, and NewSimulatedClock call
+// its functions. The two packages share one context key, so a clock attached
+// with either WithClock is the one both ClockFrom functions return. NewID calls
+// ids.NewID. Code that needs only a clock or an id can import clock or ids,
+// which link no ORM and no database driver.
+//
 // # Database Compatibility
 //
 // All components are designed for PostgreSQL (production) and SQLite (testing).

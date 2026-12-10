@@ -196,7 +196,7 @@ func TestSetupPostgres(t *testing.T) {
 	suppliedEnv := func(string) string { return "postgres://supplied/db" }
 	okExec := &fakeExecutor{}
 	stubDB := &gorm.DB{}
-	okOpen := func(string) (*gorm.DB, pgExecutor, error) { return stubDB, okExec, nil } //nolint:unparam // matches postgresDeps.open signature
+	okOpen := func(string) (*gorm.DB, pgExecutor, error) { return stubDB, okExec, nil }
 
 	t.Run("uses supplied DSN and resets schema", func(t *testing.T) {
 		var openedDSN string

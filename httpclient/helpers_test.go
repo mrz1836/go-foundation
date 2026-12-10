@@ -15,22 +15,24 @@ import (
 )
 
 // echo answers with a JSON object describing the request it received.
-func echo() http.Handler {
+func echo(t *testing.T) http.Handler {
+	t.Helper()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]string{
+		err := json.NewEncoder(w).Encode(map[string]string{
 			"method":        r.Method,
 			"body":          string(body),
 			"content_type":  r.Header.Get("Content-Type"),
 			"accept":        r.Header.Get("Accept"),
 			"authorization": r.Header.Get("Authorization"),
 		})
+		assert.NoError(t, err, "encode echo response")
 	})
 }
 
 func TestGetJSONDecodesAResponse(t *testing.T) {
-	srv := newTLSServer(t, echo())
+	srv := newTLSServer(t, echo(t))
 	client := pinnedTo(t, srv)
 
 	var got map[string]string
@@ -43,7 +45,7 @@ func TestGetJSONDecodesAResponse(t *testing.T) {
 }
 
 func TestPostJSONSendsAndDecodes(t *testing.T) {
-	srv := newTLSServer(t, echo())
+	srv := newTLSServer(t, echo(t))
 	client := pinnedTo(t, srv)
 
 	var got map[string]string

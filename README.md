@@ -107,6 +107,7 @@ naming. As the kit is assembled it exposes focused sub-packages:
 
 - **`backoff`** — exponential retry-delay ladder (base, doubling, capped)
 - **`cache`** — generic two-tier TTL cache for validating opaque secrets (bounded, DoS-guarded, injectable clock)
+- **`clock`** — a `Clock` carried in the context (`WithClock`, `ClockFrom`, the wall clock when none is attached), with `FixedClock` and `SimulatedClock` for deterministic tests; standard library only, so no ORM or database driver comes with it
 - **`config`** — application, database, logging, and AWS configuration types
 - **`constants`** — shared HTTP constants: header names, content types, CORS values, and standardized error codes and messages
 - **`crypto`** — auth primitives: HMAC/SHA-256 hashing, argon2id passwords, CSPRNG tokens (constant-time compares)
@@ -120,11 +121,12 @@ naming. As the kit is assembled it exposes focused sub-packages:
   - opt-in retries (exponential backoff with jitter, `Retry-After`, idempotent methods unless widened, bodies replayed through `GetBody`) and an observer hook that never sees headers, bodies, or query strings
   - `GetJSON`, `PostJSON`, `DoJSON`, `DecodeJSON`, and `ReadBody` with bounded reads, a `StatusError` that never holds the body, and errors without a URL's userinfo or query string (`RedactError`)
 - **`httputil`** — JSON response and error helpers
+- **`ids`** — `NewID`, a UUID v7 string that sorts in creation order; no ORM or database driver comes with it
 - **`jsonpath`** — address values in a decoded-JSON tree via a small JSONPath subset
 - **`lambda`** — AWS Lambda (API Gateway v2) ⇄ `net/http` adapter that writes responses as `net/http` does (the first final status wins; no body on 1xx, 204, 304, or HEAD)
 - **`middleware`** — logging, recovery, and request-ID HTTP middleware
 - **`models`** — persistence building blocks and input validation:
-  - generic `BaseModel`, `Repository`, and `TemporalEdge` with append-only lifecycle helpers (`SupersedeEdge`, `EndEdge`, `EndEdgeAt`, `EndEdgeAtWith`, `SuppressEdge`, and `SupersedeCurrentEdge` and `SuppressCurrentEdge` for an edge that has ended); `Clock` and transaction helpers, with per-transaction statement timeouts on PostgreSQL (`WithinStatementTimeout`); a civil `Date`, and an approximate `ApproxDate` (a day, month, year, or decade, qualified as about, before, after, or between) with one EDTF text form for JSON and SQL
+  - generic `BaseModel`, `Repository`, and `TemporalEdge` with append-only lifecycle helpers (`SupersedeEdge`, `EndEdge`, `EndEdgeAt`, `EndEdgeAtWith`, `SuppressEdge`, and `SupersedeCurrentEdge` and `SuppressCurrentEdge` for an edge that has ended); `Clock` and `NewID`, which are the `clock` and `ids` packages' own (both `WithClock`s use one context key); transaction helpers, with per-transaction statement timeouts on PostgreSQL (`WithinStatementTimeout`); a civil `Date`, and an approximate `ApproxDate` (a day, month, year, or decade, qualified as about, before, after, or between) with one EDTF text form for JSON and SQL
   - query options for `Repository`: `WithOrderBy` and `WithSelect` take only column names, never SQL, and `ParseSort` and `WithSort` sort by a client's choice through an allowlist of keys
   - email, phone, and person-name validation that accepts the ways people write them and returns one standard form, with a `ValidationError` that never includes the input:
     - `NormalizeEmail` — the mailbox mail is delivered to, the canonical address, and the alias root; unwraps `mailto:`, brackets, and quotes; strictness options (`StrictEmail`, `RejectQuotedLocal`, `RejectTrailingDot`, `RequireDottedDomain`)
@@ -137,7 +139,7 @@ naming. As the kit is assembled it exposes focused sub-packages:
 - **`secrets`** — pluggable secret providers (env, AWS, mock), and `Value`, a secret that prints, logs, and marshals as `[REDACTED]` (every `fmt` verb, `slog`, JSON, text, XML), with a constant-time `Equal`
 - **`sliceutil`** — generic slice helpers (order-preserving dedupe, set intersection)
 - **`strtmpl`** — safe `{{name}}` placeholder substitution from layered value maps
-- **`testutil`** — dependency-light generic test helpers (in-memory test database, test config, HTTP doer double, log recorder, free port); the testcontainers-backed PostgreSQL harness lives in the `testutil/pgtest` subpackage
+- **`testutil`** — dependency-light generic test helpers (in-memory test database, test config, HTTP doer double, log recorder, free port); the HTTP doer double, log recorder, and free port also live in `testutil/httpfake`, `testutil/logtest`, and `testutil/nettest`, which import only the standard library; the testcontainers-backed PostgreSQL harness lives in the `testutil/pgtest` subpackage
 
 > Project-specific naming — environment prefixes, database names, health messages, and infrastructure constants — intentionally stays in the consuming services, never in this module.
 

@@ -1,7 +1,14 @@
 // Package testutil provides generic, domain-agnostic test helpers for services
 // built on go-foundation: in-memory SQLite databases, ready-made test
 // configurations, a programmable HTTP doer double, a log-recording slog handler,
-// and a free-port helper. All are dependency-light — stdlib plus gorm/sqlite.
+// and a free-port helper.
+//
+// The database helpers import GORM and a SQLite driver. The HTTP doer double,
+// the log recorder, and the free-port helper live in subpackages that import
+// only the standard library: testutil/httpfake, testutil/logtest, and
+// testutil/nettest. The names here are aliases of their types and forwarders to
+// their functions, so a test that needs no database imports the subpackage and
+// links neither.
 //
 // The heavier, testcontainers-backed PostgreSQL harness lives in the
 // testutil/pgtest subpackage, so importing testutil does not pull the container

@@ -231,6 +231,10 @@ func (r *Repository[T, ID]) ReadDB() *gorm.DB {
 const (
 	pgCodeUniqueViolation     = "23505"
 	pgCodeForeignKeyViolation = "23503"
+
+	// PostgreSQL 18 and later send this code when a RESTRICT foreign key blocks a
+	// delete or update. PostgreSQL 17 and earlier sent 23503 for it.
+	pgCodeRestrictViolation = "23001"
 )
 
 // WrapDBError converts GORM and driver errors to domain errors. It uses
@@ -307,7 +311,7 @@ func wrapPgError(err error) (bool, error) {
 
 	return true, classifyConstraintError(
 		pgErr.Code == pgCodeUniqueViolation,
-		pgErr.Code == pgCodeForeignKeyViolation,
+		pgErr.Code == pgCodeForeignKeyViolation || pgErr.Code == pgCodeRestrictViolation,
 		err,
 	)
 }
@@ -341,7 +345,8 @@ func wrapByMessage(err error) error {
 	unique := strings.Contains(errStr, "UNIQUE constraint failed") ||
 		strings.Contains(errStr, "duplicate key value violates unique constraint")
 	fk := strings.Contains(errStr, "FOREIGN KEY constraint failed") ||
-		strings.Contains(errStr, "violates foreign key constraint")
+		strings.Contains(errStr, "violates foreign key constraint") ||
+		strings.Contains(errStr, "violates RESTRICT setting of foreign key constraint")
 
 	switch {
 	case unique:

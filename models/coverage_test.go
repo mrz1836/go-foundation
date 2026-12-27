@@ -41,6 +41,7 @@ var (
 	errPgUniqueText     = errors.New(`duplicate key value violates unique constraint "x"`)
 	errSqliteFKText     = errors.New("FOREIGN KEY constraint failed")
 	errPgFKText         = errors.New(`insert violates foreign key constraint "x"`)
+	errPgRestrictText   = errors.New(`update or delete on table "x" violates RESTRICT setting of foreign key constraint "y" on table "z"`)
 	errRandomText       = errors.New("some random failure")
 	errHookFailed       = errors.New("hook failed")
 	// errWrappedValidation wraps ErrValidation without being a *ValidationError,
@@ -77,6 +78,11 @@ func TestWrapDBError(t *testing.T) {
 		{
 			name:   "pg foreign key violation",
 			err:    &pgconn.PgError{Code: "23503", Message: "fk"},
+			target: models.ErrForeignKey,
+		},
+		{
+			name:   "pg restrict violation",
+			err:    &pgconn.PgError{Code: "23001", Message: "restrict"},
 			target: models.ErrForeignKey,
 		},
 		{
@@ -122,6 +128,11 @@ func TestWrapDBError(t *testing.T) {
 		{
 			name:   "string fallback foreign key (postgres text)",
 			err:    errPgFKText,
+			target: models.ErrForeignKey,
+		},
+		{
+			name:   "string fallback foreign key (postgres restrict text)",
+			err:    errPgRestrictText,
 			target: models.ErrForeignKey,
 		},
 		{
